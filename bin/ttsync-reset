@@ -1,0 +1,30 @@
+#!/usr/bin/env zsh
+
+BREW_PREFIX=$(brew --prefix)
+CONFIG_DIR="$BREW_PREFIX/etc"
+CONFIG_FILE="$CONFIG_DIR/ttsyncrc"
+LIGHT_DEFAULT="Clear Light"
+DARK_DEFAULT="Clear Dark"
+
+# 1. Verifica se o arquivo existe e o apaga
+if [[ -f "$CONFIG_FILE" ]]; then
+  rm "$CONFIG_FILE"
+  echo "Configuration reset. '$CONFIG_FILE' has been removed."
+else
+  echo "No configuration file found. Already at default settings."
+fi
+
+# 2. Aplica o tema padrão imediatamente na janela atual
+IS_DARK=$(defaults read -g AppleInterfaceStyle 2>/dev/null)
+
+if [[ "$IS_DARK" == "Dark" ]]; then
+  TARGET_PROFILE="$DARK_DEFAULT"
+else
+  TARGET_PROFILE="$LIGHT_DEFAULT"
+fi
+
+osascript -e "
+  tell application \"Terminal\"
+    set current settings of selected tab of front window to first settings set whose name is \"$TARGET_PROFILE\"
+  end tell
+" > /dev/null 2>&1

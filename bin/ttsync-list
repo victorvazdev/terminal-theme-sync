@@ -1,0 +1,20 @@
+#!/usr/bin/env zsh
+
+profiles_raw=$(osascript -e '
+  tell application "Terminal"
+    set AppleScript'"'"'s text item delimiters to linefeed
+    return (name of every settings set) as text
+  end tell
+' 2>/dev/null)
+
+if [[ -z "$profiles_raw" ]]; then
+  echo "Error: Could not retrieve Terminal profiles."
+  exit 1
+fi
+
+profiles=(${(f)profiles_raw})
+
+echo "Available Terminal Profiles:"
+for i in {1..$#profiles}; do
+  echo "  [$i] ${profiles[$i]}"
+done

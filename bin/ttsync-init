@@ -1,0 +1,24 @@
+#!/usr/bin/env zsh
+
+shell_type="$1"
+
+if [[ "$shell_type" != "zsh" ]]; then
+  echo "# Error: Unsupported shell '$shell_type'. Only 'zsh' is supported." >&2
+  exit 1
+fi
+
+script_dir="$(cd "$(dirname "${(%):-%x}")" && pwd)"
+sync_script=""
+
+if [[ -f "$script_dir/../share/theme_sync.zsh" ]]; then
+  sync_script="$script_dir/../share/theme_sync.zsh"
+elif [[ -f "$script_dir/../share/ttsync/theme_sync.zsh" ]]; then
+  sync_script="$script_dir/../share/ttsync/theme_sync.zsh"
+fi
+
+if [[ -n "$sync_script" && -f "$sync_script" ]]; then
+  cat "$sync_script"
+else
+  echo "# Error: Could not locate theme_sync.zsh script" >&2
+  exit 1
+fi

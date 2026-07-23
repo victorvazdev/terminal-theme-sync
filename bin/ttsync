@@ -1,0 +1,18 @@
+#!/usr/bin/env zsh
+
+subcommand="$1"
+shift 2>/dev/null
+
+case "$subcommand" in
+  init|list|light|dark|reset)
+    exec "ttsync-$subcommand" "$@"
+    ;;
+  *)
+    echo "Usage for ttsync:"
+    echo "  eval \"\$(ttsync init zsh)\" - Initialize shell hook"
+    echo "  ttsync list                - List available profiles"
+    echo "  ttsync dark select <num>   - Set profile for Dark Mode"
+    echo "  ttsync light select <num>  - Set profile for Light Mode"
+    echo "  ttsync reset               - Restores default settings and removes config file"
+    ;;
+esac

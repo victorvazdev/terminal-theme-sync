@@ -1,0 +1,52 @@
+#!/usr/bin/env zsh
+
+BREW_PREFIX=$(brew --prefix)
+CONFIG_DIR="$BREW_PREFIX/etc"
+CONFIG_FILE="$CONFIG_DIR/ttsyncrc"
+subcmd="$1"
+index="$2"
+
+if [[ "$subcmd" != "select" || -z "$index" ]]; then
+  echo "Usage: ttsync light select <number>"
+  exit 1
+fi
+
+profiles_raw=$(osascript -e '
+  tell application "Terminal"
+    set AppleScript'"'"'s text item delimiters to linefeed
+    return (name of every settings set) as text
+  end tell
+' 2>/dev/null)
+
+if [[ -z "$profiles_raw" ]]; then
+  echo "Error: Could not retrieve Terminal profiles."
+  exit 1
+fi
+
+profiles=(${(f)profiles_raw})
+
+if [[ "$index" -lt 1 || "$index" -gt ${#profiles} ]]; then
+  echo "Error: Invalid profile index '$index'."
+  exit 1
+fi
+
+selected_profile="${profiles[$index]}"
+
+touch "$CONFIG_FILE"
+if grep -q "^LIGHT_THEME=" "$CONFIG_FILE"; then
+  sed -i '' "s/^LIGHT_THEME=.*/LIGHT_THEME=\"$selected_profile\"/" "$CONFIG_FILE"
+else
+  echo "LIGHT_THEME=\"$selected_profile\"" >> "$CONFIG_FILE"
+fi
+
+echo "Selected '$selected_profile' for Light Mode."
+
+IS_DARK=$(defaults read -g AppleInterfaceStyle 2>/dev/null)
+
+if [[ "$IS_DARK" != "Dark" ]]; then
+  osascript -e "
+    tell application \"Terminal\"
+      set current settings of selected tab of front window to first settings set whose name is \"$selected_profile\"
+    end tell
+  " > /dev/null 2>&1
+fi
