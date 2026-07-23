@@ -9,7 +9,7 @@ case "$subcommand" in
     ;;
   *)
     echo "Usage for ttsync:"
-    echo "  eval \"\$(ttsync init zsh)\" - Initialize shell hook"
+    echo "  eval \"\$(ttsync init zsh)\"  - Initialize shell hook"
     echo "  ttsync list                - List available profiles"
     echo "  ttsync dark select <num>   - Set profile for Dark Mode"
     echo "  ttsync light select <num>  - Set profile for Light Mode"
