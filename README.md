@@ -20,7 +20,12 @@ Install `ttsync` via Homebrew:
 brew tap victorvazdev/brews
 ```
 
-### 2. Install ttsync
+### 2. Trust the tap (required by Homebrew security for third-party taps)
+```bash
+brew trust victorvazdev/brews
+```
+
+### 3. Install ttsync
 ```
 brew install ttsync
 ```
