@@ -3,28 +3,27 @@
 BREW_PREFIX=$(brew --prefix)
 CONFIG_DIR="$BREW_PREFIX/etc"
 CONFIG_FILE="$CONFIG_DIR/ttsyncrc"
-LIGHT_DEFAULT="Clear Light"
-DARK_DEFAULT="Clear Dark"
+DEFAULT_PROFILE="Clear Dark"
 
-# 1. Verifica se o arquivo existe e o apaga
 if [[ -f "$CONFIG_FILE" ]]; then
   rm "$CONFIG_FILE"
-  echo "Configuration reset. '$CONFIG_FILE' has been removed."
+  echo "Configuration reset. '$CONFIG_FILE' has been removed. Applying default Terminal profile."
 else
-  echo "No configuration file found. Already at default settings."
-fi
-
-# 2. Aplica o tema padrão imediatamente na janela atual
-IS_DARK=$(defaults read -g AppleInterfaceStyle 2>/dev/null)
-
-if [[ "$IS_DARK" == "Dark" ]]; then
-  TARGET_PROFILE="$DARK_DEFAULT"
-else
-  TARGET_PROFILE="$LIGHT_DEFAULT"
+  echo "No configuration file found. Applying default Terminal profile."
 fi
 
 osascript -e "
   tell application \"Terminal\"
-    set current settings of selected tab of front window to first settings set whose name is \"$TARGET_PROFILE\"
-  end tell
+      set currentDefault to name of default settings
+      
+      if currentDefault is not \"$DEFAULT_PROFILE\" then
+        set default settings to settings set \"$DEFAULT_PROFILE\"
+        
+        repeat with w in windows
+          repeat with t in tabs of w
+            set current settings of t to settings set \"$DEFAULT_PROFILE\"
+          end repeat
+        end repeat
+      end if
+    end tell
 " > /dev/null 2>&1

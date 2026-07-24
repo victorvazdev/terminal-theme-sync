@@ -44,9 +44,19 @@ echo "Selected '$selected_profile' for Light Mode."
 IS_DARK=$(defaults read -g AppleInterfaceStyle 2>/dev/null)
 
 if [[ "$IS_DARK" != "Dark" ]]; then
-  osascript -e "
-    tell application \"Terminal\"
-      set current settings of selected tab of front window to first settings set whose name is \"$selected_profile\"
-    end tell
-  " > /dev/null 2>&1
+  CURRENT_THEME=$(osascript -e 'tell application "Terminal" to return name of default settings' 2>/dev/null)
+
+  if [[ "$CURRENT_THEME" != "$selected_profile" ]]; then
+    osascript -e "
+      tell application \"Terminal\"
+        set default settings to settings set \"$selected_profile\"
+        
+        repeat with w in windows
+          repeat with t in tabs of w
+            set current settings of t to settings set \"$selected_profile\"
+          end repeat
+        end repeat
+      end tell
+    " > /dev/null 2>&1
+  fi
 fi

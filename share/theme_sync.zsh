@@ -4,8 +4,12 @@ sync_terminal_theme() {
     return 0
   fi
 
-  local BREW_PREFIX=$(brew --prefix)
-  local CONFIG_DIR="$BREW_PREFIX/etc"
+  local CONFIG_DIR
+  if [[ -d "/opt/homebrew/etc" ]]; then
+    CONFIG_DIR="/opt/homebrew/etc" # Apple Silicon
+  else
+    CONFIG_DIR="/usr/local/etc"    # Intel
+  fi
   local CONFIG_FILE="$CONFIG_DIR/ttsyncrc"
   local LIGHT_THEME="Clear Light"
   local DARK_THEME="Clear Dark"
@@ -24,10 +28,20 @@ sync_terminal_theme() {
     local TARGET_PROFILE=$LIGHT_THEME
   fi
 
-  # Apply profile to both default settings and active window/tab
+  # Single AppleScript call to check state and apply only if needed
   osascript -e "
     tell application \"Terminal\"
-      set current settings of selected tab of front window to first settings set whose name is \"$TARGET_PROFILE\"
+      set currentDefault to name of default settings
+      
+      if currentDefault is not \"$TARGET_PROFILE\" then
+        set default settings to settings set \"$TARGET_PROFILE\"
+        
+        repeat with w in windows
+          repeat with t in tabs of w
+            set current settings of t to settings set \"$TARGET_PROFILE\"
+          end repeat
+        end repeat
+      end if
     end tell
   " > /dev/null 2>&1
 }
